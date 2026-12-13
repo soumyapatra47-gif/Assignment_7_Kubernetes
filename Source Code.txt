@@ -1,0 +1,34 @@
+sudo apt update
+sudo apt upgrade
+sudo apt install -y curl
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+kubectl version --client
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+minikube version
+minikube start --driver=docker
+minikube status
+kubectl get nodes
+ls -la
+cd flask-express-app/
+mkdir -p k8s
+minikube image build -t flask-backend:latest ./backend
+minikube image build -t express-frontend:latest ./frontend
+minikube image ls
+cd k8s/
+nano flask-deployment.yaml
+nano flask-service.yaml
+nano express-deployment.yaml
+nano express-service.yaml
+cd ..
+kubectl apply -f k8s/flask-deployment.yaml
+kubectl apply -f k8s/flask-service.yaml
+kubectl apply -f k8s/express-deployment.yaml
+kubectl apply -f k8s/express-service.yaml
+kubectl get pods
+kubectl get deployments
+kubectl get services
+kubectl port-forward service/express-frontend 3000:3000
+
+curl http://localhost:3000/api/health
